@@ -315,16 +315,17 @@ class BaseHTTPMetadataService(BaseMetadataService):
         self._base_url = base_url
 
     def _verify_https_request(self):
-        """Whether to disable the validation of HTTPS certificates.
+        """The `verify` argument for the HTTPS requests of this provider.
 
-        When this option is `True` the SSL certificate validation for the
-        current metadata provider will be disabled (please don't use it if
-        you don't know the implications of this behaviour).
+        Returns the CA bundle path when one is configured. Otherwise returns
+        `True`, so the certificate is validated, unless
+        `https_allow_insecure` is set, in which case the SSL certificate
+        validation is disabled (please don't use it if you don't know the
+        implications of this behaviour).
         """
         if self._https_ca_bundle:
             return self._https_ca_bundle
-        else:
-            return self._https_allow_insecure
+        return not self._https_allow_insecure
 
     def _http_request(self, url, data=None, headers=None, method=None):
         """Get content for received url."""

@@ -125,24 +125,49 @@ class TestBaseHTTPMetadataService(unittest.TestCase):
         self._mock_base_url = "http://metadata.mock/"
         self._service = base.BaseHTTPMetadataService("http://metadata.mock/")
 
-    def _test_verify_https_request(self, https_ca_bundle=None):
+    def _test_verify_https_request(self, expected, https_allow_insecure=False,
+                                   https_ca_bundle=None):
         mock_service = base.BaseHTTPMetadataService(
             base_url=mock.sentinel.url,
-            https_allow_insecure=mock.sentinel.allow_insecure,
+            https_allow_insecure=https_allow_insecure,
             https_ca_bundle=https_ca_bundle)
 
         response = mock_service._verify_https_request()
 
-        if not https_ca_bundle:
-            self.assertTrue(mock.sentinel.allow_insecure)
-        else:
-            self.assertEqual(response, https_ca_bundle)
+        self.assertIs(response, expected)
 
     def test_verify_https_request(self):
-        self._test_verify_https_request()
+        self._test_verify_https_request(expected=True)
+
+    def test_verify_https_request_default_verifies(self):
+        mock_service = base.BaseHTTPMetadataService(base_url=mock.sentinel.url)
+
+        self.assertIs(mock_service._verify_https_request(), True)
+
+    def test_verify_https_request_allow_insecure(self):
+        self._test_verify_https_request(expected=False,
+                                        https_allow_insecure=True)
 
     def test_verify_https_request_with_ca_bundle(self):
-        self._test_verify_https_request(https_ca_bundle="/path/to/resource")
+        ca_bundle = "/path/to/resource"
+        self._test_verify_https_request(expected=ca_bundle,
+                                        https_ca_bundle=ca_bundle)
+
+    def test_verify_https_request_with_ca_bundle_and_allow_insecure(self):
+        ca_bundle = "/path/to/resource"
+        self._test_verify_https_request(expected=ca_bundle,
+                                        https_allow_insecure=True,
+                                        https_ca_bundle=ca_bundle)
+
+    @mock.patch('requests.request')
+    def test_http_request_verifies_certificate_by_default(self,
+                                                          mock_request):
+        mock_service = base.BaseHTTPMetadataService(
+            base_url="https://metadata.mock/")
+
+        mock_service._http_request("meta_data.json")
+
+        self.assertIs(mock_request.call_args.kwargs["verify"], True)
 
     @mock.patch('requests.request')
     @mock.patch("cloudbaseinit.metadata.services.base.BaseHTTPMetadataService."
