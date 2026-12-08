@@ -1665,7 +1665,7 @@ class WindowsUtils(base.BaseOSUtils):
         return sysnative_dir_exists
 
     def _get_system_dir(self, sysnative=True):
-        """Return Windows system directory with compatibility support.
+        r"""Return Windows system directory with compatibility support.
 
         Depending on the interpreter bits and platform architecture,
         the return value may vary between
