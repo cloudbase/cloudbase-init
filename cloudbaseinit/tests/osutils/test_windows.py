@@ -1642,7 +1642,7 @@ class TestWindowsUtils(testutils.CloudbaseInitTestBase):
                 self._ctypes_mock.sizeof.return_value,
                 self._ctypes_mock.byref.return_value, None)
 
-            self.assertEqual(["\\\\.\PHYSICALDRIVE1"], response)
+            self.assertEqual([r"\\.\PHYSICALDRIVE1"], response)
 
             mock_setupapi.SetupDiDestroyDeviceInfoList.assert_called_once_with(
                 handle_disks)
