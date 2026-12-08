@@ -791,7 +791,7 @@ class WindowsUtils(base.BaseOSUtils):
         # it to w32tm.
         ntp_hosts = " ".join(ntp_hosts)
 
-        args = [w32tm_path, '/config', '/manualpeerlist:"%s"' % ntp_hosts,
+        args = [w32tm_path, '/config', '/manualpeerlist:%s' % ntp_hosts,
                 '/syncfromflags:manual', '/update']
 
         (out, err, ret_val) = self.execute_process(args, shell=False)
