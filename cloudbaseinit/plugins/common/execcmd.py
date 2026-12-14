@@ -21,11 +21,13 @@ import uuid
 
 from oslo_log import log as oslo_logging
 
+from cloudbaseinit import conf as cloudbaseinit_conf
 from cloudbaseinit.osutils import factory as osutils_factory
 from cloudbaseinit.plugins.common import base
 
 
 LOG = oslo_logging.getLogger(__name__)
+CONF = cloudbaseinit_conf.CONF
 
 # used with ec2 config files (xmls)
 SCRIPT_TAG = 1
@@ -199,6 +201,13 @@ class Bash(BaseCommand):
     command = 'bash'
 
 
+def _get_powershell_path():
+    """Return the configured PowerShell path, with env vars expanded."""
+    powershell_path = CONF.powershell_path
+    if powershell_path:
+        return os.path.expandvars(powershell_path)
+
+
 class PowershellSysnative(BaseCommand):
     extension = '.ps1'
     sysnative = True
@@ -207,7 +216,8 @@ class PowershellSysnative(BaseCommand):
         return functools.partial(
             self._osutils.execute_powershell_script,
             self._target_path,
-            self.sysnative)
+            sysnative=self.sysnative,
+            powershell_path=_get_powershell_path())
 
 
 class Powershell(PowershellSysnative):

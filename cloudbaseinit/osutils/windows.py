@@ -1696,11 +1696,13 @@ class WindowsUtils(base.BaseOSUtils):
             else:
                 raise
 
-    def execute_powershell_script(self, script_path, sysnative=True):
-        base_dir = self._get_system_dir(sysnative)
-        powershell_path = os.path.join(base_dir,
-                                       'WindowsPowerShell\\v1.0\\'
-                                       'powershell.exe')
+    def execute_powershell_script(self, script_path, sysnative=True,
+                                  powershell_path=None):
+        if not powershell_path:
+            base_dir = self._get_system_dir(sysnative)
+            powershell_path = os.path.join(base_dir,
+                                           'WindowsPowerShell\\v1.0\\'
+                                           'powershell.exe')
 
         args = [powershell_path]
         if not self.is_nano_server():

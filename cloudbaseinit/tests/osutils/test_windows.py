@@ -1967,23 +1967,30 @@ class TestWindowsUtils(testutils.CloudbaseInitTestBase):
                                         mock_get_sysnative_dir,
                                         mock_check_sysnative_dir_exists,
                                         mock_is_nano_server,
-                                        ret_val=None, nano=False):
+                                        ret_val=None, nano=False,
+                                        powershell_path=None):
         mock_check_sysnative_dir_exists.return_value = ret_val
         mock_is_nano_server.return_value = nano
         mock_get_sysnative_dir.return_value = 'fake'
         mock_get_system32_dir.return_value = 'fake'
-        fake_path = os.path.join('fake', 'WindowsPowerShell\\v1.0\\'
-                                         'powershell.exe')
-        args = [fake_path]
+        if powershell_path:
+            exe_path = powershell_path
+        else:
+            exe_path = os.path.join('fake', 'WindowsPowerShell\\v1.0\\'
+                                            'powershell.exe')
+        args = [exe_path]
         if not nano:
             args.extend(['-ExecutionPolicy', 'RemoteSigned',
                          '-NonInteractive', '-File'])
         args.append('fake_script_path')
 
         response = self._winutils.execute_powershell_script(
-            script_path='fake_script_path')
+            script_path='fake_script_path', powershell_path=powershell_path)
 
-        if ret_val:
+        if powershell_path:
+            mock_get_sysnative_dir.assert_not_called()
+            mock_get_system32_dir.assert_not_called()
+        elif ret_val:
             mock_get_sysnative_dir.assert_called_once_with()
         else:
             mock_get_system32_dir.assert_called_once_with()
@@ -1999,6 +2006,9 @@ class TestWindowsUtils(testutils.CloudbaseInitTestBase):
 
     def test_execute_powershell_script_sysnative_nano(self):
         self._test_execute_powershell_script(ret_val=True, nano=True)
+
+    def test_execute_powershell_script_custom_path(self):
+        self._test_execute_powershell_script(powershell_path='fake_pwsh')
 
     @mock.patch('cloudbaseinit.utils.windows.network.get_adapter_addresses')
     def test_get_dhcp_hosts_in_use(self, mock_get_adapter_addresses):
