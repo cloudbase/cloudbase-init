@@ -103,7 +103,51 @@ class TestExecCmd(unittest.TestCase):
             command.execute()
 
             mock_osutils.execute_powershell_script.assert_called_once_with(
-                command._target_path, command.sysnative)
+                command._target_path, sysnative=command.sysnative,
+                powershell_path=None)
+
+    def test_execute_powershell_command_custom_path(self,
+                                                    mock_get_os_utils):
+        mock_osutils = mock_get_os_utils()
+        powershell_path = 'C:\\Program Files\\PowerShell\\7\\pwsh.exe'
+
+        with testutils.create_tempfile() as tmp:
+            with testutils.ConfPatcher('powershell_path', powershell_path):
+                command = execcmd.PowershellSysnative(tmp)
+                command.execute()
+
+        mock_osutils.execute_powershell_script.assert_called_once_with(
+            command._target_path, sysnative=True,
+            powershell_path=powershell_path)
+
+    def test_execute_powershell_x86_command_custom_path(
+            self, mock_get_os_utils):
+        mock_osutils = mock_get_os_utils()
+        powershell_path = 'C:\\Program Files\\PowerShell\\7\\pwsh.exe'
+
+        with testutils.create_tempfile() as tmp:
+            with testutils.ConfPatcher('powershell_path', powershell_path):
+                command = execcmd.Powershell(tmp)
+                command.execute()
+
+        mock_osutils.execute_powershell_script.assert_called_once_with(
+            command._target_path, sysnative=False,
+            powershell_path=powershell_path)
+
+    @mock.patch.dict(os.environ,
+                     {'CBITEST_PW_DIR': 'C:\\dir with spaces\\PowerShell'})
+    @mock.patch('cloudbaseinit.plugins.common.execcmd.CONF')
+    def test_execute_powershell_command_custom_path_expanded(
+            self, mock_conf, mock_get_os_utils):
+        mock_osutils = mock_get_os_utils()
+        mock_conf.powershell_path = '$CBITEST_PW_DIR\\pwsh.exe'
+
+        with testutils.create_tempfile() as tmp:
+            execcmd.PowershellSysnative(tmp).execute()
+
+        mock_osutils.execute_powershell_script.assert_called_once_with(
+            tmp, sysnative=True,
+            powershell_path='C:\\dir with spaces\\PowerShell\\pwsh.exe')
 
     def test_execute_cleanup(self, _):
         with testutils.create_tempfile() as tmp:

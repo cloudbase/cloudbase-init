@@ -42,6 +42,17 @@ PowerShell
 Execute PowerShell scripts using the desired executable. For finding out more
 about the system nativeness thing, click :ref:`here <sysnative>`.
 
+The default Windows PowerShell executable can be replaced with the
+``powershell_path`` option of the ``[DEFAULT]`` section, e.g. to use
+PowerShell 7::
+
+    [DEFAULT]
+    powershell_path = C:\Program Files\PowerShell\7\pwsh.exe
+
+Environment variables in the path are expanded (e.g.
+``%PROGRAMFILES%\PowerShell\7\pwsh.exe``). When set, it is used for all
+PowerShell scripts, including the ones with the ``#ps1_x86`` header.
+
 
 Bash
 ----

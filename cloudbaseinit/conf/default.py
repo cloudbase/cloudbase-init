@@ -267,6 +267,14 @@ class GlobalOptions(conf_base.Options):
                 help='Copies the userdata to the given file path. The path '
                      'can include environment variables that will be expanded,'
                      ' e.g. "%%SYSTEMDRIVE%%\\CloudbaseInit\\UserData.bin"'),
+            cfg.StrOpt(
+                'powershell_path', default=None,
+                help='Path of the PowerShell executable used for '
+                     'PowerShell scripts, e.g. "%%PROGRAMFILES%%'
+                     '\\PowerShell\\7\\pwsh.exe". Environment variables '
+                     'are expanded. When set, it is used for all '
+                     'PowerShell scripts, including "#ps1_x86". Defaults '
+                     'to Windows PowerShell from the system directory'),
             cfg.BoolOpt(
                 'enable_automatic_updates', default=None,
                 help='If set, enables or disables automatic operating '
